@@ -1,0 +1,52 @@
+[
+    {
+        "name": "click",
+        "url": "https://github.com/pallets/click.git",
+        "commit": "08b803cf32ceb2ae6a772c62d5da42757a897d44"
+    },
+    {
+        "name": "itsdangerous",
+        "url": "https://github.com/pallets/itsdangerous.git",
+        "commit": "672971d66a2ef9f85151e53283113f33d642dabd"
+    },
+    {
+        "name": "markupsafe",
+        "url": "https://github.com/pallets/markupsafe.git",
+        "commit": "4e111271b1494995708a9e878a10829b5e10c7ba"
+    },
+    {
+        "name": "boltons",
+        "url": "https://github.com/mahmoud/boltons.git",
+        "commit": "d31d821d56c8f7756af9c30a864077f2e5855321"
+    },
+    {
+        "name": "humanize",
+        "url": "https://github.com/python-humanize/humanize.git",
+        "commit": "74f1c4ab64388a8e3449b7004f2b4c9b30f61e6d"
+    },
+    {
+        "name": "more-itertools",
+        "url": "https://github.com/more-itertools/more-itertools.git",
+        "commit": "b891e1ff2f13d33dad577a6c99f17044712e6db3"
+    },
+    {
+        "name": "cachetools",
+        "url": "https://github.com/tkem/cachetools.git",
+        "commit": "f281fbf9b3d403586327ef559dba546b114bda2d"
+    },
+    {
+        "name": "python-slugify",
+        "url": "https://github.com/un33k/python-slugify.git",
+        "commit": "061663bad46b2b2f765a7f46c9a3fb8e3bddf288"
+    },
+    {
+        "name": "colorama",
+        "url": "https://github.com/tartley/colorama.git",
+        "commit": "841634ed2a0da5d5ac2d867db533da8131266cb2"
+    },
+    {
+        "name": "toolz",
+        "url": "https://github.com/pytoolz/toolz.git",
+        "commit": "451af60dec590a6010e2babdbf391ea8f815122f"
+    }
+]

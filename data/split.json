@@ -1,0 +1,24 @@
+{
+    "train": {
+        "repositories": [
+            "cachetools",
+            "click",
+            "colorama",
+            "humanize",
+            "more-itertools",
+            "python-slugify",
+            "toolz"
+        ],
+        "files": 213,
+        "characters": 2268026
+    },
+    "test": {
+        "repositories": [
+            "boltons",
+            "itsdangerous",
+            "markupsafe"
+        ],
+        "files": 89,
+        "characters": 972930
+    }
+}
