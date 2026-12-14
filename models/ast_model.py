@@ -136,9 +136,11 @@ class ASTModel:
             return False
 
     # Select words that frequently match the prefix and syntax
-    def predict_word(self, source, prefix="", suffix=""):
+    def predict_word(self, source, prefix="", suffix="", max_attempts=10):
         context = self.get_context(source)
         fallback = None
+        checked = set()
+        attempts = 0
 
         while True:
             candidates = self.counts.get(context, Counter())
@@ -147,11 +149,23 @@ class ASTModel:
                 if not word.startswith(prefix):
                     continue
 
+                # We shouldn't check the same word again when backing off
+                if word in checked:
+                    continue
+
+                checked.add(word)
+
                 if fallback is None:
                     fallback = word
 
                 if self.is_syntax_valid(source, word, suffix):
                     return word
+
+                attempts += 1
+
+                # Limit how many times we parse the source code per prediction
+                if attempts >= max_attempts:
+                    return fallback if not suffix else None
 
             if not context:
                 break
