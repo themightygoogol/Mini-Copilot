@@ -98,7 +98,15 @@ def get_word_context(source):
 
 
 # Each model requires context to be represented differently
-def predict(model, model_type, context, prefix, n, interpolate=False, k=5,):
+def predict(
+    model,
+    model_type,
+    context,
+    prefix,
+    n,
+    interpolate=False,
+    k=5,
+):
     if model_type == "character":
         return model.predict_word(
             context,
@@ -149,7 +157,16 @@ def check_syntax(context, prediction, suffix):
 
 
 # Evaluate a specific model configuration based on our testing criteria
-def evaluate_model(model, model_type, n, cases, scenario, writer, interpolate=False, k=5,):
+def evaluate_model(
+    model,
+    model_type,
+    n,
+    cases,
+    scenario,
+    writer,
+    interpolate=False,
+    k=5,
+):
     correct = 0
     total_distance = 0
     predictions_made = 0

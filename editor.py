@@ -13,7 +13,8 @@ from models.word_ngram import tokenize_code
 MODEL_DIR = Path("trained_models")
 
 MODEL_FILES = {
-    "Word N-Gram": "word_ngram.pkl",
+    "Word N-Gram (Interpolated)": "word_ngram.pkl",
+    "Word N-Gram (Backoff)": "word_ngram.pkl",
     "Character N-Gram": "char_ngram.pkl",
     "AST": "ast_model.pkl",
 }
@@ -31,8 +32,8 @@ class MiniCopilot:
         self.pending = None
         self.current_file = None
 
-        self.model_type = tk.StringVar(value="Word N-Gram")
-        self.order = tk.StringVar(value="10")
+        self.model_type = tk.StringVar(value="Word N-Gram (Interpolated)")
+        self.order = tk.StringVar(value="4")
 
         self.create_interface()
         self.load_model()
@@ -163,7 +164,8 @@ class MiniCopilot:
         # Non character event binders
         self.editor.bind("<KeyRelease>", self.schedule_prediction)
         self.editor.bind("<ButtonRelease-1>", self.schedule_prediction)
-        self.editor.bind("<Tab>", self.accept_prediction)
+        self.editor.bind("<Control-Tab>", self.accept_prediction)
+        self.editor.bind("<Tab>", self.indent_code)
         self.editor.bind("<Escape>", self.clear_suggestion)
         self.editor.bind("<MouseWheel>", self.clear_ghost_on_scroll)
         self.editor.bind("<Configure>", self.clear_ghost_on_scroll)
@@ -172,7 +174,12 @@ class MiniCopilot:
         self.root.bind("<Control-s>", self.save_file)
 
         self.editor.focus_set()
-        
+
+    # Added because the automatic indent is way too big (around 6 spaces)
+    def indent_code(self, event=None):
+        self.editor.insert("insert", "    ")
+        return "break"
+
     # Hide ghost text when the editor layout changes
     def clear_ghost_on_scroll(self, event=None):
         self.cancel_pending()
@@ -210,7 +217,6 @@ class MiniCopilot:
             bordermode="outside",
         )
 
-
     # Remove the current ghost text from the editor
     def hide_ghost_text(self):
         self.ghost_label.place_forget()
@@ -246,8 +252,11 @@ class MiniCopilot:
                 values=[str(n) for n in range(1, self.model.n + 1)],
             )
 
-            if int(self.order.get()) > self.model.n:
-                self.order.set(str(self.model.n))
+            # Default to the orders that performed well during evaluation
+            if model_name == "Character N-Gram":
+                self.order.set(str(min(10, self.model.n)))
+            else:
+                self.order.set(str(min(4, self.model.n)))
 
         self.update_prediction()
 
@@ -257,9 +266,17 @@ class MiniCopilot:
             self.root.after_cancel(self.pending)
             self.pending = None
 
-    # Delay prediction 150 to avoid running after every rapid keystroke
+    # Delay prediction 150 ms to avoid running after every rapid keystroke
     # Example: typing "ret" to get "return" should not trigger 3 predictions, only 1 after the 't'
     def schedule_prediction(self, event=None):
+        # Releasing Escape shouldn't generate another suggestion after dismissing it
+        if event is not None and event.keysym in (
+            "Escape",
+            "Control_L",
+            "Control_R",
+        ):
+            return
+
         self.cancel_pending()
         self.hide_ghost_text()
         self.suggestion = None
@@ -312,21 +329,29 @@ class MiniCopilot:
             return
 
         try:
-            if model_name == "Word N-Gram":
+            if model_name.startswith("Word N-Gram"):
                 # Add a marker to avoid artificial end-of-input tokens
                 marker = "__mini_copilot_cursor__"
                 tokens = tokenize_code(context + marker)
 
                 if marker in tokens:
                     marker_index = len(tokens) - 1 - tokens[::-1].index(marker)
-
                     tokens = tokens[:marker_index]
 
-                    self.suggestion = self.model.predict_word(
-                        tokens,
-                        n=n,
-                        prefix=self.prefix,
-                    )
+                    # Both word models use the same frequency counts but differ in how we select words
+                    if model_name == "Word N-Gram (Interpolated)":
+                        self.suggestion = self.model.predict_interpolated(
+                            tokens,
+                            n=n,
+                            prefix=self.prefix,
+                            k=5,
+                        )
+                    else:
+                        self.suggestion = self.model.predict_word(
+                            tokens,
+                            n=n,
+                            prefix=self.prefix,
+                        )
 
             elif model_name == "Character N-Gram":
                 self.suggestion = self.model.predict_word(
@@ -357,7 +382,7 @@ class MiniCopilot:
             self.show_ghost_text()
 
             self.suggestion_label.config(
-                text=f"Suggestion: {self.suggestion}    [Tab to accept]"
+                text=f"Suggestion: {self.suggestion}    [Control+Tab to accept]"
             )
         else:
             self.suggestion = None
@@ -367,21 +392,18 @@ class MiniCopilot:
     # Insert only the remaining characters of the suggested word
     def accept_prediction(self, event=None):
         self.cancel_pending()
-        self.update_prediction()
+
+        if not self.suggestion:
+            return "break"
+
         self.hide_ghost_text()
 
-        if self.suggestion:
-            completion = self.suggestion[len(self.prefix) :]
-            self.editor.insert("insert", completion)
+        completion = self.suggestion[len(self.prefix) :]
+        self.editor.insert("insert", completion)
 
-            self.suggestion_label.config(
-                text=f"Accepted: {self.suggestion}"
-            )
+        self.suggestion_label.config(text=f"Accepted: {self.suggestion}")
 
-            self.suggestion = None
-        else:
-            self.editor.insert("insert", "    ")
-
+        self.suggestion = None
         self.highlight_syntax()
 
         return "break"
