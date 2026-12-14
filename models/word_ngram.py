@@ -48,7 +48,7 @@ def tokenize_code(source):
 class WordNGramModel(NGramModel):
     def train_code(self, source):
         tokens = tokenize_code(source)
-        self.train(tokens) # Start counting
+        self.train(tokens)  # Start counting
 
     # Always start at none
     def predict_word(self, context, n=None, prefix=""):
@@ -75,7 +75,6 @@ class WordNGramModel(NGramModel):
             # Back off by removing the oldest token.
             context = context[1:]
 
-    
     # Combine probabilities from multiple context lengths rather than only using the longest context
     def predict_interpolated(self, context, n=None, prefix="", k=5):
         if k <= 0:
@@ -108,8 +107,7 @@ class WordNGramModel(NGramModel):
                     probability = count / total
 
                     probabilities[token] = (
-                        probabilities.get(token, 0)
-                        + weight * probability
+                        probabilities.get(token, 0) + weight * probability
                     )
 
         if not probabilities:
@@ -117,4 +115,3 @@ class WordNGramModel(NGramModel):
 
         # Return the word with the highest interpolated probability
         return max(probabilities, key=probabilities.get)
-

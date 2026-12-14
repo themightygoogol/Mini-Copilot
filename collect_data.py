@@ -43,10 +43,12 @@ def collect_data():
 
         sources.append({"name": name, "url": url, "commit": commit})
 
-    with open("data/sources.json", "w") as file: #logs
+    with open("data/sources.json", "w") as file:  # logs
         json.dump(sources, file, indent=4)
 
-    print(f"\nCollected {len(sources)} repositories: {', '.join([s['name'] for s in sources])}")
+    print(
+        f"\nCollected {len(sources)} repositories: {', '.join([s['name'] for s in sources])}"
+    )
 
 
 if __name__ == "__main__":

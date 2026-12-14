@@ -1,5 +1,6 @@
 from collections import Counter, defaultdict
 
+
 class NGramModel:
     def __init__(self, n=10, alpha=1.0):
         if n < 1:
@@ -10,7 +11,7 @@ class NGramModel:
 
         self.n = n
         self.alpha = alpha
-        self.vocabulary = {"<UNK>"} # Unknown tokens will be replaced with this token
+        self.vocabulary = {"<UNK>"}  # Unknown tokens will be replaced with this token
         self.counts = defaultdict(Counter)
 
     def train(self, tokens):
@@ -23,7 +24,9 @@ class NGramModel:
             # Record all context lengths for backoff.
             for length in range(max_context + 1):
                 context = tuple(tokens[i - length : i])
-                self.counts[context][token] += 1 # Increment token count for the given context
+                self.counts[context][
+                    token
+                ] += 1  # Increment token count for the given context
 
     def get_context(self, context, n=None):
         if n is None:

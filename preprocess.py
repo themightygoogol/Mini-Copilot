@@ -58,6 +58,7 @@ def get_repository_size(repository):
 
     return char_count
 
+
 # Split train and test data by repositories to reduce data leakage between datasets
 def split_repositories(repositories):
     sizes = {repository: get_repository_size(repository) for repository in repositories}
