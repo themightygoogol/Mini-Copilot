@@ -1,0 +1,15 @@
+I used ChatGPT as an alternative to Python documentation to understand syntax, determine the most relevant libraries, probability calculations and different approaches to implementing the prediction models.
+I used AI to assist with planning, organizing and generating portions of the code as a baseline, espically during the evaluation stage, analysis stage and the implementation of the interactive code editor as I don't have any experience with the Tkinter library.
+I also used it to debug problems in my code, identify edge cases I was missing. Upon the first evaluation I was not satisfied with the results so I used AI to investigate ways to improve prediction accuracy. Which included increasing the number of AST training samples, implementing probability interpolation and addressing performance issues with repeated syntax validation.
+AI assisted in interpreting the results, which I used to give context for improvements. My testing also identified unusual patterns in the predictions and I used AI in suggesting possible explanations for the differences in model performance.
+I verified the AI-generated suggestions by running the code and comparing the outputs against my expected results.
+
+My results were confimed through:
+- Ensuring the 10 repositories were successfully collected and divided into training and testing datasets with an appropriate split of 69.98/30.02
+- Verifying the training outputs and serialized models
+- Evaluating all 21 baseline model configurations using accuracy and edit distance
+- My 73 unit tests which all passed
+- Manually testing the interactive editor, prediction models and keyboard shortcuts
+- Experimenting with different prediction models and values of n to compare their usefulness while writing Python code
+
+The experimental results were obtained by running the implemented models locally. The practical comparison in the report was based on my own experience using the editor.
