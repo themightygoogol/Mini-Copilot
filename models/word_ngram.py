@@ -74,3 +74,47 @@ class WordNGramModel(NGramModel):
 
             # Back off by removing the oldest token.
             context = context[1:]
+
+    
+    # Combine probabilities from multiple context lengths rather than only using the longest context
+    def predict_interpolated(self, context, n=None, prefix="", k=5):
+        if k <= 0:
+            raise ValueError("k must be positive")
+
+        context = self.get_context(context, n)
+
+        probabilities = {}
+
+        # Start with the unigram probabilities and work towards longer contexts
+        for length in range(len(context) + 1):
+            key = context[-length:] if length else ()
+
+            token_counts = self.counts.get(key, {})
+            total = sum(token_counts.values())
+
+            if not total:
+                continue
+
+            # We should trust contexts more when they have been observed more frequently
+            weight = total / (total + k) if length else 1.0
+
+            # Reduce the contribution of the probabilities from shorter contexts
+            for token in probabilities:
+                probabilities[token] *= 1 - weight
+
+            # Add the weighted probabilities of words from the current context
+            for token, count in token_counts.items():
+                if token.isidentifier() and token.startswith(prefix):
+                    probability = count / total
+
+                    probabilities[token] = (
+                        probabilities.get(token, 0)
+                        + weight * probability
+                    )
+
+        if not probabilities:
+            return None
+
+        # Return the word with the highest interpolated probability
+        return max(probabilities, key=probabilities.get)
+

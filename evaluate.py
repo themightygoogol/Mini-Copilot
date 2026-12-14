@@ -98,7 +98,7 @@ def get_word_context(source):
 
 
 # Each model requires context to be represented differently
-def predict(model, model_type, context, prefix, n):
+def predict(model, model_type, context, prefix, n, interpolate=False, k=5,):
     if model_type == "character":
         return model.predict_word(
             context,
@@ -111,6 +111,14 @@ def predict(model, model_type, context, prefix, n):
 
         if tokens is None:
             return None
+
+        if interpolate:
+            return model.predict_interpolated(
+                tokens,
+                n=n,
+                prefix=prefix,
+                k=k,
+            )
 
         return model.predict_word(
             tokens,
@@ -141,7 +149,7 @@ def check_syntax(context, prediction, suffix):
 
 
 # Evaluate a specific model configuration based on our testing criteria
-def evaluate_model(model, model_type, n, cases, scenario, writer):
+def evaluate_model(model, model_type, n, cases, scenario, writer, interpolate=False, k=5,):
     correct = 0
     total_distance = 0
     predictions_made = 0
@@ -170,8 +178,9 @@ def evaluate_model(model, model_type, n, cases, scenario, writer):
             context,
             prefix,
             n,
+            interpolate=interpolate,
+            k=k,
         )
-
         elapsed = (time.perf_counter() - start) * 1000
         total_time += elapsed
 
@@ -286,15 +295,39 @@ def save_results(results):
 
 
 def main():
-    parser = argparse.ArgumentParser()
+    global RESULTS_DIR
 
+    parser = argparse.ArgumentParser()
     parser.add_argument(
         "--samples",
         type=int,
         default=SAMPLES_PER_FILE,
     )
+    parser.add_argument(
+        "--model",
+        choices=["all", "character", "word", "ast"],
+        default="all",
+    )
+    parser.add_argument(
+        "--output",
+        type=Path,
+        default=Path("results"),
+    )
+
+    parser.add_argument(
+        "--interpolate",
+        action="store_true",
+    )
+
+    parser.add_argument(
+        "--k",
+        type=float,
+        default=5,
+    )
 
     args = parser.parse_args()
+
+    RESULTS_DIR = args.output
 
     if args.samples < 1:
         parser.error("Samples must be positive")
@@ -342,6 +375,9 @@ def main():
 
         # Load each model separately since our trained n-gram models are quite large
         for model_type, filename in MODEL_FILES.items():
+            # Skip models that we don't want to evaluate
+            if args.model != "all" and args.model != model_type:
+                continue
             print(f"\nLoading {model_type} model", flush=True)
 
             with open(MODEL_DIR / filename, "rb") as model_file:
@@ -360,6 +396,8 @@ def main():
                         cases,
                         scenario,
                         writer,
+                        interpolate=args.interpolate,
+                        k=args.k,
                     )
 
                     results.append(result)
